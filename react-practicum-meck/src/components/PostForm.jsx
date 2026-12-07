@@ -1,10 +1,12 @@
 import { useForm } from "react-hook-form";
 import { useState } from "react";
-
+import PropTypes from "prop-types";
 import axios from "axios";
-const [isSubmit, setIsSubmit] = useState("");
+import styles from "../styles/PostForm.module.css";
 
-function PostForm() {
+function PostForm({ handleRefresh }) {
+  const [successMessage, setSuccessMessage] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const {
     register,
     handleSubmit,
@@ -15,53 +17,101 @@ function PostForm() {
   });
 
   async function onSubmit(data) {
-    const response = await axios.post(
-      "https://6b127ddd346a7b14ea751c63.mockapi.io/api/v1/posts",
-      data,
-    );
-    console.log(response.data);
-    reset();
+    setSuccessMessage("");
+    setSubmitError("");
+
+    try {
+      await axios.post(
+        "https://6b127ddd346a7b14ea751c63.mockapi.io/api/v1/posts",
+        data,
+      );
+      setSuccessMessage("Post published successfully!");
+      reset();
+      handleRefresh();
+    } catch (error) {
+      console.error(error);
+      setSubmitError("Failed to publish post");
+    }
   }
 
-  function showInfo() {}
-
   return (
-    <section>
+    <section className={styles.card}>
       <div>
-        <h3>Create New Post</h3>
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <h2 className={styles.title}>Create New Post</h2>
+        <p className={styles.description}>
+          Share a short update with your readers.
+        </p>
+      </div>
+
+      <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="title">
+            Post Title
+          </label>
           <input
             id="title"
             type="text"
-            placeholder="Название Поста"
+            className={`${styles.input} ${errors.title ? styles.inputError : ""}`}
+            placeholder="Enter post title"
             {...register("title", {
-              required: "Поле обязательно для заполнения",
+              required: "This field is required",
               minLength: {
                 value: 5,
-                message: "Минимум 5 символов",
+                message: "Minimum 5 characters",
               },
             })}
           />
-          {errors.title && <p>{errors.title.message}</p>}
+          {errors.title && (
+            <p className={styles.fieldError}>{errors.title.message}</p>
+          )}
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="text">
+            Post Content
+          </label>
           <textarea
             id="text"
-            placeholder="Контент Поста"
+            className={`${styles.textarea} ${errors.text ? styles.textareaError : ""}`}
+            placeholder="Write your post content"
             {...register("text", {
-              required: "Поле обязательно для заполнения",
+              required: "This field is required",
               minLength: {
                 value: 5,
-                message: "Минимум 5 символов",
+                message: "Minimum 5 characters",
               },
             })}
-          ></textarea>
-          {errors.text && <p>{errors.text.message}</p>}
+          />
+          {errors.text && (
+            <p className={styles.fieldError}>{errors.text.message}</p>
+          )}
+        </div>
 
-          <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Публикация..." : "Опубликовать пост"}
-          </button>
-        </form>
-      </div>
+        <button
+          type="submit"
+          className={styles.submitButton}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Publishing..." : "Publish Post"}
+        </button>
+
+        {successMessage && (
+          <p className={styles.successMessage} role="status">
+            {successMessage}
+          </p>
+        )}
+        {submitError && (
+          <p className={styles.errorMessage} role="alert">
+            {submitError}
+          </p>
+        )}
+      </form>
     </section>
   );
 }
+
+PostForm.propTypes = {
+  handleRefresh: PropTypes.func.isRequired,
+};
+
 export default PostForm;

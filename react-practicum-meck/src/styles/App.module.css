@@ -1,0 +1,39 @@
+.main {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 48px 32px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 65% 35%;
+  gap: 32px;
+  align-items: start;
+}
+
+.postsColumn,
+.formColumn {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding: 32px 24px;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .formColumn {
+    order: -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .main {
+    padding: 24px 16px;
+  }
+}
